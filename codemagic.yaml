@@ -7,6 +7,13 @@ workflows:
     instance_type: mac_mini_m2
     integrations:
       app_store_connect: Hamarat ASC   # name of the App Store Connect API key in Codemagic
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+      cancel_previous_builds: true
     environment:
       ios_signing:
         distribution_type: app_store
@@ -20,6 +27,7 @@ workflows:
       - name: Unpack app source
         script: |
           if [ ! -f package.json ]; then unzip -q -o packzip-app.zip -d .; fi
+          if [ -f packzip-update.zip ]; then unzip -q -o packzip-update.zip -d .; fi
           ls -la
       - name: Install npm packages
         script: npm install
