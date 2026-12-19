@@ -59,6 +59,8 @@ workflows:
           plutil -p $PL
           sed -i '' "s/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g" $PBX
           if [ -f ios/App/Podfile ]; then sed -i '' "s/platform :ios, '[0-9.]*'/platform :ios, '15.0'/" ios/App/Podfile; cd ios/App && pod install && cd ../..; fi
+          PODPBX=ios/App/Pods/Pods.xcodeproj/project.pbxproj
+          if [ -f $PODPBX ]; then sed -i '' -E "s/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]+;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g" $PODPBX; grep -c "IPHONEOS_DEPLOYMENT_TARGET = 15.0" $PODPBX; fi
       - name: Use signing profiles
         script: xcode-project use-profiles
       - name: Build ipa
