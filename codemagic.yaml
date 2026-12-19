@@ -57,14 +57,23 @@ workflows:
           sed -i '' "s/MARKETING_VERSION = [^;]*;/MARKETING_VERSION = $APP_VERSION;/g" $PBX
           sed -i '' "s/CURRENT_PROJECT_VERSION = [^;]*;/CURRENT_PROJECT_VERSION = $BUILD_NUMBER;/g" $PBX
           plutil -p $PL
+          sed -i '' "s/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g" $PBX
+          if [ -f ios/App/Podfile ]; then sed -i '' "s/platform :ios, '[0-9.]*'/platform :ios, '15.0'/" ios/App/Podfile; cd ios/App && pod install && cd ../..; fi
       - name: Use signing profiles
         script: xcode-project use-profiles
       - name: Build ipa
         script: |
+          set +e
           if [ -d ios/App/App.xcworkspace ]; then
             xcode-project build-ipa --workspace ios/App/App.xcworkspace --scheme App
           else
             xcode-project build-ipa --project ios/App/App.xcodeproj --scheme App
+          fi
+          RC=$?
+          if [ $RC -ne 0 ]; then
+            echo "===== XCODE ERRORS ====="
+            grep -h -E "error:|Error:|fatal" /tmp/xcodebuild_logs/*.log | head -40
+            exit $RC
           fi
     artifacts:
       - build/ios/ipa/*.ipa
