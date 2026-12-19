@@ -21,7 +21,7 @@ workflows:
       vars:
         APP_VERSION: "1.1.0"
       node: 20
-      xcode: latest
+      xcode: 26.4
       cocoapods: default
     scripts:
       - name: Unpack app source
